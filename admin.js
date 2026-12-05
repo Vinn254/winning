@@ -72,6 +72,10 @@
     function showMessage(message) {
         statusBar.textContent = message;
         statusBar.className = 'admin-status-bar';
+        // Also update topbar subtitle for general messages
+        if (pageSubtitle && !message.includes('Error') && !message.includes('Failed') && !message.includes('saved') && !message.includes('published') && !message.includes('uploaded')) {
+            pageSubtitle.textContent = message;
+        }
     }
 
     function clearStatus() {
@@ -395,7 +399,13 @@
             // Render media targets
             renderMediaTargets(editableContent);
             
-            showMessage('Content loaded. Select a page to edit.');
+            // Set default subtitle in topbar
+            if (pageSubtitle) {
+                pageSubtitle.textContent = 'Content loaded. Select a page to edit.';
+            }
+            // Clear status bar for default message
+            clearStatus();
+            
         } catch (error) {
             showError('Failed to load content: ' + formatError(error));
         }
