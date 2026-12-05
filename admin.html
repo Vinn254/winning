@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Winning Creative Digital website content manager.">
+    <title>Website Admin | Winning Creative Digital</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="admin-page">
+    <header class="admin-topbar"><a href="index.html" class="logo"><img src="logo.jpeg" alt="" class="logo-img"><span class="logo-text">WINNING CREATIVE</span></a><a href="index.html" class="text-link">View website <i class="fas fa-arrow-right"></i></a></header>
+    <main class="admin-main">
+        <section class="admin-panel">
+            <div class="admin-heading"><span class="section-tag">Website management</span><h1>Content admin</h1><p>Sign in with an authorized Supabase admin account to update website text and project images.</p></div>
+            <p class="admin-notice" id="admin-status" role="status">Checking Supabase connection…</p>
+            <form id="admin-login" class="admin-login" hidden>
+                <label for="admin-email">Email</label><input id="admin-email" name="email" type="email" autocomplete="username" required>
+                <label for="admin-password">Password</label><input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+                <button class="btn btn-primary" type="submit">Sign in <i class="fas fa-arrow-right"></i></button>
+            </form>
+            <section id="admin-editor" class="admin-editor" hidden>
+                <section class="admin-enquiries" aria-labelledby="enquiries-heading">
+                    <div class="admin-enquiries-header">
+                        <div><h2 id="enquiries-heading">Website enquiries</h2><p>Recent messages submitted through the website.</p></div>
+                        <button class="btn btn-secondary" id="refresh-enquiries" type="button">Refresh inbox <i class="fas fa-rotate"></i></button>
+                    </div>
+                    <p class="enquiries-status" id="enquiries-status" role="status" aria-live="polite"></p>
+                    <div class="enquiry-list" id="enquiry-list"></div>
+                </section>
+                <div class="admin-editor-top"><h2>Edit site content</h2><button class="btn btn-secondary admin-signout" id="admin-signout" type="button">Sign out</button></div>
+                <p>Update the text and details used on each page. The project page URLs are fixed, but their titles, descriptions, links and images can be changed here.</p>
+                <div id="content-fields" class="content-fields"></div>
+                <button class="btn btn-primary" id="save-content" type="button">Save and publish <i class="fas fa-cloud-arrow-up"></i></button>
+                <div class="admin-upload">
+                    <h2>Upload an image or video</h2>
+                    <p>Choose which page or item should use the media. Uploading it will update that field; save and publish to make the change live.</p>
+                    <label for="image-target">Use this media for</label><select id="image-target"></select>
+                    <label for="image-upload">Choose an image (up to 10 MB) or video (up to 50 MB)</label><input id="image-upload" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime">
+                    <button class="btn btn-secondary" id="upload-image" type="button">Upload media <i class="fas fa-image"></i></button>
+                    <div class="upload-result" id="upload-result" hidden><label for="uploaded-image-url">Uploaded media URL</label><input id="uploaded-image-url" readonly></div>
+                </div>
+            </section>
+        </section>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="site-content.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Contact Winning Creative to discuss marketing strategy, advertising, campaigns and creative production.">
+    <title>Contact | Winning Creative Digital</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="contact">
+    <div data-site-header></div>
+    <main>
+        <section class="page-hero"><div class="container"><span class="section-tag" data-content="contact.eyebrow">Start a conversation</span><h1 data-content="contact.title">Let's grow something together.</h1><p data-content="contact.subtitle">Tell us what you are building, promoting or hoping to improve. We'd love to hear from you.</p></div></section>
+        <section class="section-block"><div class="container contact-page-grid">
+            <div class="contact-details-list">
+                <article><span class="value-icon"><i class="fas fa-location-dot"></i></span><div><h2>Our locations</h2><p data-content="contact.location">Kisumu and Kisii, Kenya</p></div></article>
+                <article><span class="value-icon"><i class="fas fa-envelope"></i></span><div><h2>Email</h2><a data-content-href="contact.emailLink" data-content="contact.email" href="mailto:winningugckenya@gmail.com">winningugckenya@gmail.com</a></div></article>
+                <article><span class="value-icon"><i class="fas fa-phone"></i></span><div><h2>Call us</h2><a data-content-href="contact.phoneLink" data-content="contact.phone" href="tel:+254758413152">0758 413 152</a></div></article>
+            </div>
+            <div class="contact-form-panel"><h2>Tell us about your project</h2><p>Your enquiry will be emailed to our team and saved in the admin panel.</p>
+                <form id="contact-form">
+                    <div class="contact-honeypot" aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+                    <label for="contact-name">Your name</label><input id="contact-name" name="name" autocomplete="name" required>
+                    <label for="contact-email">Email address</label><input id="contact-email" name="email" type="email" autocomplete="email" required>
+                    <label for="contact-phone">Phone number (optional)</label><input id="contact-phone" name="phone" type="tel" autocomplete="tel">
+                    <label for="contact-service">What do you need?</label><select id="contact-service" name="service" required><option value="">Select a service</option><option>Marketing strategy &amp; consultancy</option><option>Campaign development &amp; management</option><option>Digital marketing management</option><option>Creative &amp; commercial production</option><option>Website development</option><option>Other</option></select>
+                    <label for="contact-message">Message</label><textarea id="contact-message" name="message" rows="5" required></textarea>
+                    <button class="btn btn-primary" type="submit">Send enquiry <i class="fas fa-paper-plane"></i></button>
+                    <p class="form-feedback" id="contact-feedback" role="status"></p>
+                </form>
+            </div>
+        </div></section>
+    </main>
+    <div data-site-footer></div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="site-content.js"></script><script src="site-shell.js"></script>
+</body>
+</html>

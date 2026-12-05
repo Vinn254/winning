@@ -1,0 +1,17 @@
+{
+  "name": "winning-main",
+  "version": "1.0.0",
+  "description": "Static, multi-page website for Winning Creative Digital. The public pages work with built-in sample content; Supabase is used for shared published content, admin authentication and image uploads.",
+  "main": "admin.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
