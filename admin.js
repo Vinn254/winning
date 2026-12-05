@@ -1,24 +1,54 @@
 (function () {
     'use strict';
 
-    const status = document.getElementById('admin-status');
-    const loginForm = document.getElementById('admin-login');
-    const editor = document.getElementById('admin-editor');
-    const fields = document.getElementById('content-fields');
-    const enquiriesStatus = document.getElementById('enquiries-status');
-    const enquiryList = document.getElementById('enquiry-list');
+    // DOM Elements
+    const statusBar = document.getElementById('adminStatusBar');
+    const loginSection = document.getElementById('adminLoginSection');
+    const contentSection = document.getElementById('adminContentSection');
+    const loginForm = document.getElementById('adminLoginForm');
+    const loginNotice = document.getElementById('loginNotice');
+    const sidebar = document.getElementById('adminSidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const signoutBtn = document.getElementById('adminSignout');
+    const userAvatar = document.getElementById('adminUserAvatar');
+    const userEmail = document.getElementById('adminUserEmail');
+    const pageTitle = document.getElementById('pageTitle');
+    const pageSubtitle = document.getElementById('pageSubtitle');
+    const enquiryCountBadge = document.getElementById('enquiry-count-badge');
+    
     const client = window.WinningSiteContent.getClient();
     let activeClient = client;
-    let editableContent;
+    let editableContent = {};
+    let currentPage = 'home';
+    let enquiriesData = [];
 
+    // Page configurations
+    const pageConfigs = {
+        home: { title: 'Home Page', subtitle: 'Manage hero section, badge, CTAs, and background image', section: 'home', fieldsId: 'homeFields', saveBtnId: 'saveHome' },
+        about: { title: 'About Page', subtitle: 'Manage company story, mission, vision, values, process, industries, and founder info', section: 'about', fieldsId: 'aboutFields', saveBtnId: 'saveAbout' },
+        services: { title: 'Services Page', subtitle: 'Manage service departments and service cards', section: 'services', fieldsId: 'servicesFields', saveBtnId: 'saveServices' },
+        projects: { title: 'Projects', subtitle: 'Manage project listings and individual project details', section: 'projects', fieldsId: 'projectsFields', saveBtnId: 'saveProjects' },
+        team: { title: 'Team', subtitle: 'Manage team members and their profiles', section: 'team', fieldsId: 'teamFields', saveBtnId: 'saveTeam' },
+        testimonials: { title: 'Testimonials', subtitle: 'Manage client testimonials and their details', section: 'testimonials', fieldsId: 'testimonialsFields', saveBtnId: 'saveTestimonials' },
+        updates: { title: 'Updates', subtitle: 'Manage upcoming events, classes, or announcements', section: 'updates', fieldsId: 'updatesFields', saveBtnId: 'saveUpdates' },
+        contact: { title: 'Contact Page', subtitle: 'Manage contact information, location, email, phone, and social links', section: 'contact', fieldsId: 'contactFields', saveBtnId: 'saveContact' }
+    };
+
+    // Utility Functions
     function showError(message) {
-        status.textContent = message;
-        status.classList.add('is-error');
+        statusBar.textContent = message;
+        statusBar.className = 'admin-status-bar is-error';
     }
 
     function showMessage(message) {
-        status.textContent = message;
-        status.classList.remove('is-error');
+        statusBar.textContent = message;
+        statusBar.className = 'admin-status-bar';
+    }
+
+    function clearStatus() {
+        statusBar.textContent = '';
+        statusBar.className = 'admin-status-bar';
     }
 
     function formatError(error) {
@@ -45,25 +75,58 @@
         }).join(' / ');
     }
 
-    function addTextField(path, value, isList, parent) {
+    function addField(path, value, isList, parent, type) {
         const wrapper = document.createElement('div');
         wrapper.className = 'admin-field';
         const label = document.createElement('label');
-        const control = isList || value.length > 120 ? document.createElement('textarea') : document.createElement('input');
-        const controlId = 'field-' + fields.querySelectorAll('.admin-field').length;
+        let control;
+        
+        if (type === 'image' || type === 'video') {
+            control = document.createElement('input');
+            control.type = 'text';
+            control.readOnly = true;
+        } else if (isList || (typeof value === 'string' && value.length > 120)) {
+            control = document.createElement('textarea');
+        } else {
+            control = document.createElement('input');
+        }
+        
+        const controlId = 'field-' + Math.random().toString(36).substr(2, 9);
         label.htmlFor = controlId;
         label.textContent = fieldLabel(path);
         control.id = controlId;
         control.dataset.contentPath = JSON.stringify(path);
+        
         if (isList) {
             control.dataset.contentType = 'string-list';
-            control.value = value.join('\n');
-            control.rows = Math.max(3, Math.min(7, value.length + 2));
+            control.value = Array.isArray(value) ? value.join('\n') : '';
+            control.rows = Math.max(3, Math.min(7, (Array.isArray(value) ? value.length : 1) + 2));
         } else {
-            control.value = value;
+            control.value = value !== undefined && value !== null ? String(value) : '';
             if (path[path.length - 1] === 'slug') control.readOnly = true;
         }
-        wrapper.append(label, control);
+        
+        if (type === 'image' || type === 'video') {
+            wrapper.classList.add('media-field');
+            const btnWrapper = document.createElement('div');
+            btnWrapper.className = 'media-field-actions';
+            const selectBtn = document.createElement('button');
+            selectBtn.type = 'button';
+            selectBtn.className = 'btn btn-secondary btn-sm';
+            selectBtn.textContent = type === 'image' ? 'Select Image' : 'Select Video';
+            selectBtn.dataset.targetPath = JSON.stringify(path);
+            selectBtn.dataset.mediaType = type;
+            selectBtn.addEventListener('click', function() {
+                document.getElementById('mediaTarget').value = JSON.stringify(path);
+                document.getElementById('mediaTarget').dispatchEvent(new Event('change'));
+                showPanel('media');
+                setActiveNav('media');
+            });
+            btnWrapper.appendChild(selectBtn);
+            wrapper.append(label, control, btnWrapper);
+        } else {
+            wrapper.append(label, control);
+        }
         parent.appendChild(wrapper);
     }
 
@@ -72,10 +135,12 @@
             const fieldValue = value[key];
             const fieldPath = path.concat(key);
             if (typeof fieldValue === 'string') {
-                addTextField(fieldPath, fieldValue, false, parent);
+                const isImage = /image|photo|picture|background|logo|avatar/i.test(key);
+                const isVideo = /video|media/i.test(key);
+                addField(fieldPath, fieldValue, false, parent, isImage ? 'image' : (isVideo ? 'video' : null));
             } else if (Array.isArray(fieldValue)) {
                 if (fieldValue.every(function (item) { return typeof item === 'string'; })) {
-                    addTextField(fieldPath, fieldValue, true, parent);
+                    addField(fieldPath, fieldValue, true, parent);
                 } else {
                     fieldValue.forEach(function (item, index) {
                         if (!item || typeof item !== 'object' || Array.isArray(item)) return;
@@ -101,58 +166,56 @@
         });
     }
 
-    function renderContentFields(content) {
-        fields.replaceChildren();
-        Object.keys(content).forEach(function (key) {
-            const group = document.createElement('fieldset');
-            group.className = 'admin-content-group';
-            const legend = document.createElement('legend');
-            legend.textContent = humanize(key);
-            group.appendChild(legend);
-            const value = content[key];
-            if (Array.isArray(value)) {
-                value.forEach(function (item, index) {
-                    if (!item || typeof item !== 'object' || Array.isArray(item)) return;
-                    const itemGroup = document.createElement('fieldset');
-                    itemGroup.className = 'admin-item-group';
-                    const itemLegend = document.createElement('legend');
-                    itemLegend.textContent = String(item.title || item.name || item.slug || ('Item ' + (index + 1)));
-                    itemGroup.appendChild(itemLegend);
-                    renderFields(item, itemGroup, [key, index]);
-                    group.appendChild(itemGroup);
-                });
-            } else if (value && typeof value === 'object') {
-                renderFields(value, group, [key]);
-            }
-            fields.appendChild(group);
-        });
+    function renderContentFields(content, section) {
+        const container = document.getElementById(pageConfigs[section].fieldsId);
+        if (!container) return;
+        container.replaceChildren();
+        
+        const sectionContent = content[section];
+        if (!sectionContent) return;
+        
+        if (Array.isArray(sectionContent)) {
+            sectionContent.forEach(function (item, index) {
+                if (!item || typeof item !== 'object' || Array.isArray(item)) return;
+                const itemGroup = document.createElement('fieldset');
+                itemGroup.className = 'admin-item-group';
+                const itemLegend = document.createElement('legend');
+                itemLegend.textContent = String(item.title || item.name || item.slug || ('Item ' + (index + 1)));
+                itemGroup.appendChild(itemLegend);
+                renderFields(item, itemGroup, [section, index]);
+                container.appendChild(itemGroup);
+            });
+        } else if (sectionContent && typeof sectionContent === 'object') {
+            renderFields(sectionContent, container, [section]);
+        }
     }
 
-    function collectImageTargets(value, path, targets) {
+    function collectMediaTargets(value, path, targets) {
         if (!value || typeof value !== 'object') return;
         Object.keys(value).forEach(function (key) {
             const nextPath = path.concat(Array.isArray(value) ? Number(key) : key);
             const entry = value[key];
-            if (typeof entry === 'string' && /image/i.test(key)) {
-                targets.push({ path: nextPath, label: fieldLabel(nextPath) });
+            const isImage = /image|photo|picture|background|logo|avatar/i.test(key);
+            const isVideo = /video|media/i.test(key);
+            if (typeof entry === 'string' && (isImage || isVideo)) {
+                targets.push({ path: nextPath, label: fieldLabel(nextPath), type: isVideo ? 'video' : 'image' });
             } else if (entry && typeof entry === 'object') {
-                collectImageTargets(entry, nextPath, targets);
+                collectMediaTargets(entry, nextPath, targets);
             }
         });
     }
 
-    function renderImageTargets(content) {
-        const select = document.getElementById('image-target');
+    function renderMediaTargets(content) {
+        const select = document.getElementById('mediaTarget');
         const targets = [];
-        collectImageTargets(content, [], targets);
+        collectMediaTargets(content, [], targets);
         select.replaceChildren();
         targets.forEach(function (target) {
             const option = document.createElement('option');
-            option.value = JSON.stringify(target.path);
-            option.textContent = target.label;
+            option.value = JSON.stringify({ path: target.path, type: target.type });
+            option.textContent = target.label + ' (' + target.type + ')';
             select.appendChild(option);
         });
-        if (!targets.length) showError('No image fields are available in the website content.');
     }
 
     function setPath(object, path, value) {
@@ -162,9 +225,12 @@
         parent[path[path.length - 1]] = value;
     }
 
-    function contentFromFields() {
+    function contentFromFields(section) {
         const content = clone(editableContent);
-        fields.querySelectorAll('[data-content-path]').forEach(function (control) {
+        const container = document.getElementById(pageConfigs[section].fieldsId);
+        if (!container) return content;
+        
+        container.querySelectorAll('[data-content-path]').forEach(function (control) {
             const path = JSON.parse(control.dataset.contentPath);
             const value = control.dataset.contentType === 'string-list' ?
                 control.value.split(/\r?\n/).filter(function (entry) { return entry.length > 0; }) : control.value;
@@ -173,12 +239,52 @@
         return content;
     }
 
+    // Sidebar Navigation
+    function setActiveNav(page) {
+        document.querySelectorAll('.nav-item').forEach(function(item) {
+            item.classList.toggle('active', item.dataset.page === page);
+        });
+    }
+
+    function showPanel(page) {
+        document.querySelectorAll('.content-panel').forEach(function(panel) {
+            panel.hidden = true;
+        });
+        
+        const panel = document.getElementById('panel-' + page);
+        if (panel) {
+            panel.hidden = false;
+        }
+        
+        const config = pageConfigs[page];
+        if (config) {
+            pageTitle.textContent = config.title;
+            pageSubtitle.textContent = config.subtitle;
+        } else if (page === 'enquiries') {
+            pageTitle.textContent = 'Enquiries Inbox';
+            pageSubtitle.textContent = 'View and manage messages submitted through the contact form';
+        } else if (page === 'media') {
+            pageTitle.textContent = 'Media Library';
+            pageSubtitle.textContent = 'Manage uploaded images and videos';
+        }
+        
+        currentPage = page;
+        setActiveNav(page);
+        
+        // Close sidebar on mobile
+        sidebar.classList.remove('open');
+        sidebarOverlay.classList.remove('open');
+        sidebarToggle.setAttribute('aria-expanded', 'false');
+    }
+
+    // Load published content
     async function readPublishedContent() {
         const result = await activeClient.from('site_content').select('content').eq('id', 'main').maybeSingle();
         if (result.error) throw result.error;
         return result.data ? window.WinningSiteContent.merge(result.data.content) : window.WinningSiteContent.defaults;
     }
 
+    // Admin check
     async function checkAdmin(user) {
         const result = await activeClient.from('admin_users').select('user_id').eq('user_id', user.id).maybeSingle();
         if (result.error) throw result.error;
@@ -188,92 +294,55 @@
         }
     }
 
-    function renderEnquiries(enquiries) {
-        enquiryList.replaceChildren();
-        if (!enquiries.length) {
-            const empty = document.createElement('p');
-            empty.className = 'enquiry-empty';
-            empty.textContent = 'No enquiries have been received yet.';
-            enquiryList.appendChild(empty);
-            return;
-        }
-
-        enquiries.forEach(function (enquiry) {
-            const card = document.createElement('article');
-            card.className = 'enquiry-card';
-            const heading = document.createElement('div');
-            heading.className = 'enquiry-card-heading';
-            const title = document.createElement('h3');
-            title.textContent = enquiry.name;
-            const date = document.createElement('time');
-            date.dateTime = enquiry.created_at;
-            date.textContent = new Date(enquiry.created_at).toLocaleString();
-            heading.append(title, date);
-
-            const details = document.createElement('p');
-            details.className = 'enquiry-contact';
-            const emailLink = document.createElement('a');
-            emailLink.href = 'mailto:' + enquiry.email;
-            emailLink.textContent = enquiry.email;
-            details.appendChild(emailLink);
-            if (enquiry.phone) {
-                const phoneLink = document.createElement('a');
-                phoneLink.href = 'tel:' + enquiry.phone.replace(/[^\d+]/g, '');
-                phoneLink.textContent = enquiry.phone;
-                details.append(' · ', phoneLink);
-            }
-
-            const service = document.createElement('p');
-            service.className = 'enquiry-service';
-            service.textContent = 'Service: ' + enquiry.service;
-            const message = document.createElement('p');
-            message.className = 'enquiry-message';
-            message.textContent = enquiry.message;
-            const delivery = document.createElement('p');
-            delivery.className = 'enquiry-delivery';
-            delivery.textContent = 'Email notification: ' + enquiry.email_status;
-
-            card.append(heading, details, service, message, delivery);
-            enquiryList.appendChild(card);
-        });
-    }
-
-    async function loadEnquiries() {
-        enquiriesStatus.textContent = 'Loading enquiries…';
-        enquiriesStatus.classList.remove('is-error');
+    // Load content and initialize editors
+    async function loadContentAndInit() {
         try {
-            const result = await activeClient.from('contact_enquiries')
-                .select('id, name, email, phone, service, message, email_status, created_at')
-                .order('created_at', { ascending: false })
-                .limit(100);
-            if (result.error) throw result.error;
-            renderEnquiries(result.data || []);
-            enquiriesStatus.textContent = (result.data || []).length === 100 ?
-                'Showing the 100 most recent enquiries.' : '';
+            showMessage('Loading content...');
+            editableContent = clone(await readPublishedContent());
+            
+            // Render fields for each page
+            Object.keys(pageConfigs).forEach(function(section) {
+                renderContentFields(editableContent, section);
+            });
+            
+            // Render media targets
+            renderMediaTargets(editableContent);
+            
+            showMessage('Content loaded. Select a page to edit.');
         } catch (error) {
-            enquiriesStatus.textContent = 'Unable to load enquiries: ' + formatError(error);
-            enquiriesStatus.classList.add('is-error');
+            showError('Failed to load content: ' + formatError(error));
         }
     }
 
+    // Open editor after auth
     async function openEditor(user) {
         try {
-            showMessage('Verifying admin access…');
+            loginNotice.textContent = 'Verifying admin access...';
             await checkAdmin(user);
-            editableContent = clone(await readPublishedContent());
-            renderContentFields(editableContent);
-            renderImageTargets(editableContent);
-            loginForm.hidden = true;
-            editor.hidden = false;
-            showMessage('Signed in as ' + user.email + '.');
+            
+            // Update user info
+            userEmail.textContent = user.email;
+            userAvatar.textContent = user.email.charAt(0).toUpperCase();
+            
+            // Show content section
+            loginSection.hidden = true;
+            contentSection.hidden = false;
+            
+            await loadContentAndInit();
             await loadEnquiries();
+            
+            // Show home by default
+            showPanel('home');
+            
         } catch (error) {
-            editor.hidden = true;
-            loginForm.hidden = false;
-            showError(formatError(error));
+            loginSection.hidden = false;
+            contentSection.hidden = true;
+            loginNotice.textContent = 'Error: ' + formatError(error);
+            loginNotice.classList.add('is-error');
         }
     }
 
+    // Validation
     function validateContent(content) {
         if (!content || typeof content !== 'object' || Array.isArray(content)) {
             throw new Error('Website content is invalid.');
@@ -288,78 +357,269 @@
         return content;
     }
 
-    if (!activeClient) {
-        showError('Supabase is not configured. Add your project URL and publishable key in supabase-config.js, then complete the setup steps in README.md.');
-        return;
-    }
-
-    loginForm.hidden = false;
-    showMessage('Sign in to manage website content.');
-
-    document.getElementById('refresh-enquiries').addEventListener('click', async function () {
-        try {
-            await loadEnquiries();
-        } catch (error) {
-            enquiriesStatus.textContent = 'Unable to load enquiries: ' + formatError(error);
-            enquiriesStatus.classList.add('is-error');
-        }
-    });
-
-    activeClient.auth.getSession().then(function (result) {
-        if (result.error) throw result.error;
-        if (result.data.session) return openEditor(result.data.session.user);
-    }).catch(function (error) {
-        showError('Unable to check your sign-in session: ' + formatError(error));
-    });
-
-    loginForm.addEventListener('submit', async function (event) {
-        event.preventDefault();
-        try {
-            const formData = new FormData(loginForm);
-            const result = await activeClient.auth.signInWithPassword({
-                email: formData.get('email'),
-                password: formData.get('password')
-            });
-            if (result.error) throw result.error;
-            await openEditor(result.data.user);
-        } catch (error) {
-            showError('Sign-in failed: ' + formatError(error));
-        }
-    });
-
-    document.getElementById('admin-signout').addEventListener('click', async function () {
-        const result = await activeClient.auth.signOut();
-        if (result.error) {
-            showError('Unable to sign out: ' + formatError(result.error));
-            return;
-        }
-        editor.hidden = true;
-        loginForm.reset();
-        loginForm.hidden = false;
-        showMessage('You have signed out.');
-    });
-
-    document.getElementById('save-content').addEventListener('click', async function () {
+    // Save content
+    async function saveContent(section) {
         let content;
         try {
-            content = validateContent(contentFromFields());
+            content = validateContent(contentFromFields(section));
         } catch (error) {
             showError('Content was not saved: ' + formatError(error));
             return;
         }
+        
         const result = await activeClient.from('site_content').upsert({
             id: 'main',
             content: content,
             updated_at: new Date().toISOString()
         });
+        
         if (result.error) {
             showError('Unable to publish content: ' + formatError(result.error));
             return;
         }
+        
         editableContent = content;
-        showMessage('Website content saved and published.');
-    });
+        renderMediaTargets(editableContent);
+        showMessage('Content saved and published successfully.');
+    }
 
+    // Enquiries
+    function renderEnquiries(enquiries, filter) {
+        const list = document.getElementById('enquiriesList');
+        const detail = document.getElementById('enquiryDetail');
+        list.replaceChildren();
+        detail.hidden = true;
+        
+        let filtered = enquiries;
+        if (filter === 'unread') filtered = enquiries.filter(e => !e.read_at);
+        else if (filter === 'read') filtered = enquiries.filter(e => e.read_at && !e.replied_at);
+        else if (filter === 'replied') filtered = enquiries.filter(e => e.replied_at);
+        
+        const search = document.getElementById('enquirySearch').value.toLowerCase();
+        if (search) {
+            filtered = filtered.filter(e => 
+                e.name.toLowerCase().includes(search) ||
+                e.email.toLowerCase().includes(search) ||
+                e.message.toLowerCase().includes(search) ||
+                e.service.toLowerCase().includes(search)
+            );
+        }
+        
+        if (!filtered.length) {
+            const empty = document.createElement('p');
+            empty.className = 'enquiry-empty';
+            empty.textContent = 'No enquiries found.';
+            list.appendChild(empty);
+            return;
+        }
+        
+        filtered.forEach(function (enquiry) {
+            const card = document.createElement('article');
+            card.className = 'enquiry-card' + (enquiry.read_at ? '' : ' unread');
+            card.dataset.id = enquiry.id;
+            
+            const heading = document.createElement('div');
+            heading.className = 'enquiry-card-heading';
+            const title = document.createElement('h3');
+            title.textContent = enquiry.name;
+            const date = document.createElement('time');
+            date.dateTime = enquiry.created_at;
+            date.textContent = new Date(enquiry.created_at).toLocaleString();
+            heading.append(title, date);
+            
+            const details = document.createElement('p');
+            details.className = 'enquiry-contact';
+            const emailLink = document.createElement('a');
+            emailLink.href = 'mailto:' + enquiry.email;
+            emailLink.textContent = enquiry.email;
+            details.appendChild(emailLink);
+            if (enquiry.phone) {
+                const phoneLink = document.createElement('a');
+                phoneLink.href = 'tel:' + enquiry.phone.replace(/[^\d+]/g, '');
+                phoneLink.textContent = ' · ' + enquiry.phone;
+                details.appendChild(phoneLink);
+            }
+            
+            const service = document.createElement('p');
+            service.className = 'enquiry-service';
+            service.textContent = 'Service: ' + enquiry.service;
+            
+            const message = document.createElement('p');
+            message.className = 'enquiry-message-preview';
+            message.textContent = enquiry.message.length > 150 ? enquiry.message.substring(0, 150) + '...' : enquiry.message;
+            
+            const actions = document.createElement('div');
+            actions.className = 'enquiry-actions';
+            const viewBtn = document.createElement('button');
+            viewBtn.className = 'btn btn-secondary btn-sm';
+            viewBtn.textContent = 'View';
+            viewBtn.addEventListener('click', function() { showEnquiryDetail(enquiry); });
+            const replyBtn = document.createElement('button');
+            replyBtn.className = 'btn btn-primary btn-sm';
+            replyBtn.textContent = enquiry.replied_at ? 'Replied' : 'Reply';
+            replyBtn.disabled = !!enquiry.replied_at;
+            replyBtn.addEventListener('click', function() { openReplyModal(enquiry); });
+            actions.append(viewBtn, replyBtn);
+            
+            card.append(heading, details, service, message, actions);
+            list.appendChild(card);
+        });
+        
+        // Update badge
+        const unreadCount = enquiries.filter(e => !e.read_at).length;
+        if (enquiryCountBadge) {
+            enquiryCountBadge.textContent = unreadCount;
+            enquiryCountBadge.hidden = unreadCount === 0;
+        }
+    }
+
+    function showEnquiryDetail(enquiry) {
+        const detail = document.getElementById('enquiryDetail');
+        detail.hidden = false;
+        
+        // Mark as read
+        if (!enquiry.read_at) {
+            markEnquiryRead(enquiry.id);
+            enquiry.read_at = new Date().toISOString();
+            renderEnquiries(enquiriesData, document.getElementById('enquiryFilter').value);
+        }
+        
+        detail.innerHTML = `
+            <div class="detail-header">
+                <h3>Enquiry Details</h3>
+                <button class="btn btn-secondary btn-sm" id="closeDetail">Close</button>
+            </div>
+            <div class="detail-body">
+                <div class="detail-field">
+                    <label>Name</label>
+                    <span>${enquiry.name}</span>
+                </div>
+                <div class="detail-field">
+                    <label>Email</label>
+                    <a href="mailto:${enquiry.email}">${enquiry.email}</a>
+                </div>
+                <div class="detail-field">
+                    <label>Phone</label>
+                    <span>${enquiry.phone || 'Not provided'}</span>
+                </div>
+                <div class="detail-field">
+                    <label>Service</label>
+                    <span>${enquiry.service}</span>
+                </div>
+                <div class="detail-field">
+                    <label>Received</label>
+                    <span>${new Date(enquiry.created_at).toLocaleString()}</span>
+                </div>
+                <div class="detail-field">
+                    <label>Status</label>
+                    <span class="status-badge ${enquiry.replied_at ? 'replied' : (enquiry.read_at ? 'read' : 'unread')}">
+                        ${enquiry.replied_at ? 'Replied' : (enquiry.read_at ? 'Read' : 'Unread')}
+                    </span>
+                </div>
+                <div class="detail-field full-width">
+                    <label>Message</label>
+                    <pre>${enquiry.message}</pre>
+                </div>
+                ${enquiry.replied_at ? `
+                <div class="detail-field full-width">
+                    <label>Reply Sent</label>
+                    <span>${new Date(enquiry.replied_at).toLocaleString()}</span>
+                </div>
+                ` : ''}
+                ${enquiry.reply_message ? `
+                <div class="detail-field full-width">
+                    <label>Your Reply</label>
+                    <pre>${enquiry.reply_message}</pre>
+                </div>
+                ` : ''}
+            </div>
+        `;
+        
+        document.getElementById('closeDetail').addEventListener('click', function() {
+            detail.hidden = true;
+        });
+    }
+
+    async function loadEnquiries() {
+        try {
+            const result = await activeClient.from('contact_enquiries')
+                .select('id, name, email, phone, service, message, email_status, created_at, read_at, replied_at, reply_message')
+                .order('created_at', { ascending: false })
+                .limit(100);
+            
+            if (result.error) throw result.error;
+            
+            enquiriesData = result.data || [];
+            renderEnquiries(enquiriesData, 'all');
+        } catch (error) {
+            showError('Unable to load enquiries: ' + formatError(error));
+        }
+    }
+
+    async function markEnquiryRead(enquiryId) {
+        try {
+            await activeClient.from('contact_enquiries')
+                .update({ read_at: new Date().toISOString() })
+                .eq('id', enquiryId);
+        } catch (error) {
+            console.error('Failed to mark as read:', error);
+        }
+    }
+
+    // Reply Modal
+    function openReplyModal(enquiry) {
+        const modal = document.getElementById('replyModal');
+        document.getElementById('replyEnquiryId').value = enquiry.id;
+        document.getElementById('replyToEmail').value = enquiry.email;
+        document.getElementById('replySubject').value = 'Re: Website Enquiry - ' + enquiry.service;
+        document.getElementById('replyMessage').value = '';
+        modal.hidden = false;
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeReplyModal() {
+        const modal = document.getElementById('replyModal');
+        modal.hidden = true;
+        document.body.style.overflow = '';
+    }
+
+    async function sendReply(event) {
+        event.preventDefault();
+        const enquiryId = document.getElementById('replyEnquiryId').value;
+        const subject = document.getElementById('replySubject').value;
+        const message = document.getElementById('replyMessage').value;
+        
+        if (!message.trim()) {
+            showError('Please enter a message');
+            return;
+        }
+        
+        const submitBtn = event.target.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending...';
+        
+        try {
+            // For now, save reply to database (email sending would need backend)
+            await activeClient.from('contact_enquiries')
+                .update({ 
+                    replied_at: new Date().toISOString(),
+                    reply_message: message,
+                    reply_subject: subject
+                })
+                .eq('id', enquiryId);
+            
+            closeReplyModal();
+            await loadEnquiries();
+            showMessage('Reply saved. Note: Email sending requires backend configuration.');
+        } catch (error) {
+            showError('Failed to send reply: ' + formatError(error));
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Reply';
+        }
+    }
+
+    // Media Upload
     function getFileType(file) {
         if (file.type.startsWith('image/')) return 'image';
         if (file.type.startsWith('video/')) return 'video';
@@ -386,39 +646,150 @@
         return true;
     }
 
-    document.getElementById('upload-image').addEventListener('click', async function () {
-        const fileInput = document.getElementById('image-upload');
+    async function uploadMedia() {
+        const fileInput = document.getElementById('mediaUpload');
         const file = fileInput.files && fileInput.files[0];
         if (!file) {
             showError('Choose a file before uploading.');
             return;
         }
         if (!validateFile(file)) return;
+        
+        const targetData = JSON.parse(document.getElementById('mediaTarget').value);
+        const targetPath = targetData.path;
+        const mediaType = targetData.type;
+        
         const extension = file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '');
         const identifier = window.crypto.randomUUID ? window.crypto.randomUUID() :
             Array.from(window.crypto.getRandomValues(new Uint8Array(16))).map(function (value) {
                 return value.toString(16).padStart(2, '0');
             }).join('');
         const path = 'uploads/' + identifier + (extension ? '.' + extension : '');
+        
+        showMessage('Uploading...');
+        
         const upload = await activeClient.storage.from('site-media').upload(path, file, {
             cacheControl: '3600',
             contentType: file.type,
             upsert: false
         });
+        
         if (upload.error) {
             showError('Upload failed: ' + formatError(upload.error));
             return;
         }
+        
         const publicUrl = activeClient.storage.from('site-media').getPublicUrl(upload.data.path).data.publicUrl;
-        const target = JSON.parse(document.getElementById('image-target').value);
-        editableContent = contentFromFields();
-        setPath(editableContent, target, publicUrl);
-        renderContentFields(editableContent);
-        renderImageTargets(editableContent);
-        document.getElementById('image-target').value = JSON.stringify(target);
-        document.getElementById('uploaded-image-url').value = publicUrl;
-        document.getElementById('upload-result').hidden = false;
-        const fileType = getFileType(file);
-        showMessage(fileType === 'video' ? 'Video uploaded and assigned. Save and publish to make the change live.' : 'Image uploaded and assigned. Save and publish to make the change live.');
+        
+        // Update content
+        editableContent = contentFromFields(currentPage);
+        setPath(editableContent, targetPath, publicUrl);
+        renderContentFields(editableContent, currentPage);
+        renderMediaTargets(editableContent);
+        
+        document.getElementById('uploadedMediaUrl').value = publicUrl;
+        document.getElementById('uploadResult').hidden = false;
+        
+        showMessage(mediaType === 'video' ? 'Video uploaded. Save the page to publish.' : 'Image uploaded. Save the page to publish.');
+    }
+
+    // Initialize
+    if (!activeClient) {
+        showError('Supabase is not configured. Add your project URL and publishable key in supabase-config.js.');
+        return;
+    }
+
+    // Event Listeners
+    // Sidebar toggle
+    sidebarToggle.addEventListener('click', function() {
+        const isOpen = sidebar.classList.toggle('open');
+        sidebarOverlay.classList.toggle('open', isOpen);
+        sidebarToggle.setAttribute('aria-expanded', String(isOpen));
     });
+
+    sidebarOverlay.addEventListener('click', function() {
+        sidebar.classList.remove('open');
+        sidebarOverlay.classList.remove('open');
+        sidebarToggle.setAttribute('aria-expanded', 'false');
+    });
+
+    // Navigation items
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+            const page = this.dataset.page;
+            showPanel(page);
+        });
+    });
+
+    // Auth
+    activeClient.auth.getSession().then(function (result) {
+        if (result.error) throw result.error;
+        if (result.data.session) return openEditor(result.data.session.user);
+        loginSection.hidden = false;
+        loginNotice.textContent = 'Please sign in to continue.';
+    }).catch(function (error) {
+        loginSection.hidden = false;
+        loginNotice.textContent = 'Session error: ' + formatError(error);
+        loginNotice.classList.add('is-error');
+    });
+
+    loginForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        loginNotice.textContent = 'Signing in...';
+        loginNotice.classList.remove('is-error');
+        
+        try {
+            const formData = new FormData(loginForm);
+            const result = await activeClient.auth.signInWithPassword({
+                email: formData.get('email'),
+                password: formData.get('password')
+            });
+            if (result.error) throw result.error;
+            await openEditor(result.data.user);
+        } catch (error) {
+            loginNotice.textContent = 'Sign-in failed: ' + formatError(error);
+            loginNotice.classList.add('is-error');
+        }
+    });
+
+    signoutBtn.addEventListener('click', async function () {
+        const result = await activeClient.auth.signOut();
+        if (result.error) {
+            showError('Unable to sign out: ' + formatError(result.error));
+            return;
+        }
+        contentSection.hidden = true;
+        loginSection.hidden = false;
+        loginForm.reset();
+        loginNotice.textContent = 'You have been signed out.';
+        loginNotice.classList.remove('is-error');
+    });
+
+    // Save buttons
+    Object.keys(pageConfigs).forEach(function(section) {
+        const btn = document.getElementById(pageConfigs[section].saveBtnId);
+        if (btn) {
+            btn.addEventListener('click', function() { saveContent(section); });
+        }
+    });
+
+    // Enquiries
+    document.getElementById('refreshEnquiries').addEventListener('click', loadEnquiries);
+    document.getElementById('enquiryFilter').addEventListener('change', function() {
+        renderEnquiries(enquiriesData, this.value);
+    });
+    document.getElementById('enquirySearch').addEventListener('input', function() {
+        renderEnquiries(enquiriesData, document.getElementById('enquiryFilter').value);
+    });
+
+    // Media upload
+    document.getElementById('uploadMedia').addEventListener('click', uploadMedia);
+
+    // Reply modal
+    document.getElementById('closeReplyModal').addEventListener('click', closeReplyModal);
+    document.getElementById('cancelReply').addEventListener('click', closeReplyModal);
+    document.getElementById('replyForm').addEventListener('submit', sendReply);
+    document.getElementById('replyModal').querySelector('.modal-overlay').addEventListener('click', closeReplyModal);
+
 }());

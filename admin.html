@@ -6,43 +6,356 @@
     <title>Website Admin | Winning Creative Digital</title>
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body class="admin-page">
-    <header class="admin-topbar"><a href="index.html" class="logo"><img src="logo.jpeg" alt="" class="logo-img"><span class="logo-text">WINNING CREATIVE</span></a><a href="index.html" class="text-link">View website <i class="fas fa-arrow-right"></i></a></header>
-    <main class="admin-main">
-        <section class="admin-panel">
-            <div class="admin-heading"><span class="section-tag">Website management</span><h1>Content admin</h1><p>Sign in with an authorized Supabase admin account to update website text and project images.</p></div>
-            <p class="admin-notice" id="admin-status" role="status">Checking Supabase connection…</p>
-            <form id="admin-login" class="admin-login" hidden>
-                <label for="admin-email">Email</label><input id="admin-email" name="email" type="email" autocomplete="username" required>
-                <label for="admin-password">Password</label><input id="admin-password" name="password" type="password" autocomplete="current-password" required>
-                <button class="btn btn-primary" type="submit">Sign in <i class="fas fa-arrow-right"></i></button>
-            </form>
-            <section id="admin-editor" class="admin-editor" hidden>
-                <section class="admin-enquiries" aria-labelledby="enquiries-heading">
-                    <div class="admin-enquiries-header">
-                        <div><h2 id="enquiries-heading">Website enquiries</h2><p>Recent messages submitted through the website.</p></div>
-                        <button class="btn btn-secondary" id="refresh-enquiries" type="button">Refresh inbox <i class="fas fa-rotate"></i></button>
+    <div class="admin-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="sidebar-header">
+                <a href="index.html" class="logo">
+                    <img src="logo.jpeg" alt="" class="logo-img">
+                    <span class="logo-text">WINNING CREATIVE</span>
+                </a>
+                <span class="sidebar-badge">Admin Panel</span>
+            </div>
+            
+            <nav class="sidebar-nav" role="navigation" aria-label="Admin navigation">
+                <ul class="nav-sections">
+                    <li class="nav-section-header">
+                        <span>Content Management</span>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-page="home" data-section="home">
+                            <i class="fas fa-home"></i>
+                            <span>Home</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-page="about" data-section="about">
+                            <i class="fas fa-info-circle"></i>
+                            <span>About</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-page="services" data-section="services">
+                            <i class="fas fa-cogs"></i>
+                            <span>Services</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-page="projects" data-section="projects">
+                            <i class="fas fa-project-diagram"></i>
+                            <span>Projects</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-page="team" data-section="team">
+                            <i class="fas fa-users"></i>
+                            <span>Team</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-page="testimonials" data-section="testimonials">
+                            <i class="fas fa-comments"></i>
+                            <span>Testimonials</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-page="updates" data-section="updates">
+                            <i class="fas fa-newspaper"></i>
+                            <span>Updates</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-page="contact" data-section="contact">
+                            <i class="fas fa-envelope"></i>
+                            <span>Contact</span>
+                        </a>
+                    </li>
+                    
+                    <li class="nav-section-header">
+                        <span>Messages & Media</span>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-page="enquiries" data-section="enquiries">
+                            <i class="fas fa-inbox"></i>
+                            <span>Enquiries Inbox</span>
+                            <span class="nav-badge" id="enquiry-count-badge" hidden>0</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-page="media" data-section="media">
+                            <i class="fas fa-images"></i>
+                            <span>Media Library</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="admin-user">
+                    <div class="user-avatar" id="adminUserAvatar"></div>
+                    <div class="user-info">
+                        <span class="user-email" id="adminUserEmail">Not signed in</span>
+                        <span class="user-role">Administrator</span>
                     </div>
-                    <p class="enquiries-status" id="enquiries-status" role="status" aria-live="polite"></p>
-                    <div class="enquiry-list" id="enquiry-list"></div>
-                </section>
-                <div class="admin-editor-top"><h2>Edit site content</h2><button class="btn btn-secondary admin-signout" id="admin-signout" type="button">Sign out</button></div>
-                <p>Update the text and details used on each page. The project page URLs are fixed, but their titles, descriptions, links and images can be changed here.</p>
-                <div id="content-fields" class="content-fields"></div>
-                <button class="btn btn-primary" id="save-content" type="button">Save and publish <i class="fas fa-cloud-arrow-up"></i></button>
-                <div class="admin-upload">
-                    <h2>Upload an image or video</h2>
-                    <p>Choose which page or item should use the media. Uploading it will update that field; save and publish to make the change live.</p>
-                    <label for="image-target">Use this media for</label><select id="image-target"></select>
-                    <label for="image-upload">Choose an image (up to 10 MB) or video (up to 50 MB)</label><input id="image-upload" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime">
-                    <button class="btn btn-secondary" id="upload-image" type="button">Upload media <i class="fas fa-image"></i></button>
-                    <div class="upload-result" id="upload-result" hidden><label for="uploaded-image-url">Uploaded media URL</label><input id="uploaded-image-url" readonly></div>
+                </div>
+                <button class="btn btn-secondary btn-full" id="adminSignout" type="button">
+                    <i class="fas fa-sign-out-alt"></i> Sign Out
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Sidebar Overlay for Mobile -->
+        <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+        
+        <!-- Main Content Area -->
+        <main class="admin-main" id="adminMain">
+            <!-- Top Bar -->
+            <header class="admin-topbar">
+                <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar" aria-expanded="false">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="topbar-title">
+                    <h1 id="pageTitle">Dashboard</h1>
+                    <p id="pageSubtitle">Select a page from the sidebar to edit content</p>
+                </div>
+                <div class="topbar-actions">
+                    <a href="index.html" class="btn btn-secondary" target="_blank">
+                        <i class="fas fa-external-link-alt"></i> View Site
+                    </a>
+                </div>
+            </header>
+            
+            <!-- Login Form (shown before auth) -->
+            <section class="admin-login-section" id="adminLoginSection" hidden>
+                <div class="login-card">
+                    <div class="login-header">
+                        <div class="login-logo">
+                            <img src="logo.jpeg" alt="">
+                        </div>
+                        <h2>Sign In to Admin Panel</h2>
+                        <p>Use your authorized admin account to manage website content</p>
+                    </div>
+                    <form id="adminLoginForm" class="admin-login-form">
+                        <div class="form-group">
+                            <label for="adminEmail">Email</label>
+                            <input type="email" id="adminEmail" name="email" autocomplete="username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="adminPassword">Password</label>
+                            <input type="password" id="adminPassword" name="password" autocomplete="current-password" required>
+                        </div>
+                        <button class="btn btn-primary btn-full" type="submit">
+                            <i class="fas fa-sign-in-alt"></i> Sign In
+                        </button>
+                    </form>
+                    <p class="login-notice" id="loginNotice">Checking session...</p>
                 </div>
             </section>
-        </section>
-    </main>
+            
+            <!-- Dashboard / Content Editor (shown after auth) -->
+            <section class="admin-content-section" id="adminContentSection" hidden>
+                <!-- Status Bar -->
+                <div class="admin-status-bar" id="adminStatusBar" role="status" aria-live="polite"></div>
+                
+                <!-- Page-specific content containers -->
+                <div class="content-panels">
+                    <!-- Home Page Editor -->
+                    <div class="content-panel" id="panel-home" data-page="home" hidden>
+                        <div class="panel-header">
+                            <h2>Edit Home Page</h2>
+                            <p>Manage hero section, badge, CTAs, and background image</p>
+                        </div>
+                        <div class="content-fields" id="homeFields"></div>
+                        <button class="btn btn-primary" id="saveHome" type="button">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </div>
+                    
+                    <!-- About Page Editor -->
+                    <div class="content-panel" id="panel-about" data-page="about" hidden>
+                        <div class="panel-header">
+                            <h2>Edit About Page</h2>
+                            <p>Manage company story, mission, vision, values, process, industries, and founder info</p>
+                        </div>
+                        <div class="content-fields" id="aboutFields"></div>
+                        <button class="btn btn-primary" id="saveAbout" type="button">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </div>
+                    
+                    <!-- Services Page Editor -->
+                    <div class="content-panel" id="panel-services" data-page="services" hidden>
+                        <div class="panel-header">
+                            <h2>Edit Services Page</h2>
+                            <p>Manage service departments and service cards</p>
+                        </div>
+                        <div class="content-fields" id="servicesFields"></div>
+                        <button class="btn btn-primary" id="saveServices" type="button">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </div>
+                    
+                    <!-- Projects Page Editor -->
+                    <div class="content-panel" id="panel-projects" data-page="projects" hidden>
+                        <div class="panel-header">
+                            <h2>Edit Projects</h2>
+                            <p>Manage project listings and individual project details</p>
+                        </div>
+                        <div class="content-fields" id="projectsFields"></div>
+                        <button class="btn btn-primary" id="saveProjects" type="button">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </div>
+                    
+                    <!-- Team Page Editor -->
+                    <div class="content-panel" id="panel-team" data-page="team" hidden>
+                        <div class="panel-header">
+                            <h2>Edit Team</h2>
+                            <p>Manage team members and their profiles</p>
+                        </div>
+                        <div class="content-fields" id="teamFields"></div>
+                        <button class="btn btn-primary" id="saveTeam" type="button">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </div>
+                    
+                    <!-- Testimonials Page Editor -->
+                    <div class="content-panel" id="panel-testimonials" data-page="testimonials" hidden>
+                        <div class="panel-header">
+                            <h2>Edit Testimonials</h2>
+                            <p>Manage client testimonials and their details</p>
+                        </div>
+                        <div class="content-fields" id="testimonialsFields"></div>
+                        <button class="btn btn-primary" id="saveTestimonials" type="button">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </div>
+                    
+                    <!-- Updates Page Editor -->
+                    <div class="content-panel" id="panel-updates" data-page="updates" hidden>
+                        <div class="panel-header">
+                            <h2>Edit Updates</h2>
+                            <p>Manage upcoming events, classes, or announcements</p>
+                        </div>
+                        <div class="content-fields" id="updatesFields"></div>
+                        <button class="btn btn-primary" id="saveUpdates" type="button">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </div>
+                    
+                    <!-- Contact Page Editor -->
+                    <div class="content-panel" id="panel-contact" data-page="contact" hidden>
+                        <div class="panel-header">
+                            <h2>Edit Contact Page</h2>
+                            <p>Manage contact information, location, email, phone, and social links</p>
+                        </div>
+                        <div class="content-fields" id="contactFields"></div>
+                        <button class="btn btn-primary" id="saveContact" type="button">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </div>
+                    
+                    <!-- Enquiries Inbox -->
+                    <div class="content-panel" id="panel-enquiries" data-page="enquiries" hidden>
+                        <div class="panel-header">
+                            <div>
+                                <h2>Website Enquiries</h2>
+                                <p>View and manage messages submitted through the contact form</p>
+                            </div>
+                            <button class="btn btn-secondary" id="refreshEnquiries" type="button">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                        <div class="enquiries-toolbar">
+                            <select id="enquiryFilter" class="form-select">
+                                <option value="all">All Messages</option>
+                                <option value="unread">Unread</option>
+                                <option value="read">Read</option>
+                                <option value="replied">Replied</option>
+                            </select>
+                            <input type="search" id="enquirySearch" class="form-input" placeholder="Search messages..." aria-label="Search enquiries">
+                        </div>
+                        <div class="enquiries-list" id="enquiriesList"></div>
+                        <div class="enquiry-detail" id="enquiryDetail" hidden></div>
+                    </div>
+                    
+                    <!-- Media Library -->
+                    <div class="content-panel" id="panel-media" data-page="media" hidden>
+                        <div class="panel-header">
+                            <h2>Media Library</h2>
+                            <p>Manage uploaded images and videos</p>
+                        </div>
+                        <div class="media-upload-section">
+                            <h3>Upload New Media</h3>
+                            <p>Choose which page or item should use the media. Uploading it will update that field; save and publish to make the change live.</p>
+                            <div class="upload-form">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="mediaTarget">Use this media for</label>
+                                        <select id="mediaTarget" class="form-select"></select>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="mediaUpload">Choose file (images up to 10MB, videos up to 50MB)</label>
+                                        <input type="file" id="mediaUpload" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime">
+                                    </div>
+                                </div>
+                                <button class="btn btn-secondary" id="uploadMedia" type="button">
+                                    <i class="fas fa-upload"></i> Upload Media
+                                </button>
+                            </div>
+                            <div class="upload-result" id="uploadResult" hidden>
+                                <label for="uploadedMediaUrl">Uploaded media URL</label>
+                                <input type="text" id="uploadedMediaUrl" readonly>
+                                <p class="upload-note">Save and publish the relevant page to make this change live.</p>
+                            </div>
+                        </div>
+                        <div class="media-library-grid" id="mediaLibraryGrid">
+                            <p class="media-empty">No media files uploaded yet.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Reply Modal -->
+    <div class="modal" id="replyModal" hidden role="dialog" aria-modal="true" aria-labelledby="replyModalTitle">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="replyModalTitle">Reply to Enquiry</h3>
+                <button class="modal-close" id="closeReplyModal" aria-label="Close modal">&times;</button>
+            </div>
+            <form id="replyForm" class="modal-body">
+                <input type="hidden" id="replyEnquiryId">
+                <div class="form-group">
+                    <label for="replyToEmail">To</label>
+                    <input type="email" id="replyToEmail" readonly class="readonly-input">
+                </div>
+                <div class="form-group">
+                    <label for="replySubject">Subject</label>
+                    <input type="text" id="replySubject" required>
+                </div>
+                <div class="form-group">
+                    <label for="replyMessage">Message</label>
+                    <textarea id="replyMessage" rows="8" required></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelReply">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> Send Reply
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
     <script src="site-content.js"></script>

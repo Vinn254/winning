@@ -17,6 +17,10 @@ create table if not exists public.contact_enquiries (
     service text not null,
     message text not null,
     email_status text not null default 'pending' check (email_status in ('pending', 'sent', 'failed')),
+    read_at timestamptz,
+    replied_at timestamptz,
+    reply_subject text,
+    reply_message text,
     created_at timestamptz not null default now()
 );
 

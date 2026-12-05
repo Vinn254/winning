@@ -60,6 +60,10 @@ app.post('/api/contact', (req, res) => {
         service: text(body.service, 120),
         message: text(body.message, 5000),
         email_status: 'pending',
+        read_at: null,
+        replied_at: null,
+        reply_subject: null,
+        reply_message: null,
         created_at: new Date().toISOString()
     };
 
@@ -84,6 +88,17 @@ app.post('/api/contact', (req, res) => {
 app.get('/api/enquiries', (req, res) => {
     const enquiries = loadEnquiries();
     res.json(enquiries.slice(0, 100));
+});
+
+app.patch('/api/enquiries/:id', (req, res) => {
+    const enquiries = loadEnquiries();
+    const index = enquiries.findIndex(e => e.id === req.params.id);
+    if (index === -1) {
+        return res.status(404).json({ error: 'Enquiry not found' });
+    }
+    enquiries[index] = { ...enquiries[index], ...req.body };
+    saveEnquiries(enquiries);
+    res.json(enquiries[index]);
 });
 
 app.listen(PORT, () => {
