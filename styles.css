@@ -2731,19 +2731,6 @@ section {
     box-sizing: border-box;
 }
 
-/* Login section - slightly offset to the left */
-.admin-login-section {
-    justify-content: flex-start;
-    padding-left: calc(50% - 210px); /* Half of max-width (420px) minus some offset */
-}
-
-@media (max-width: 768px) {
-    .admin-login-section {
-        justify-content: center;
-        padding-left: 24px;
-    }
-}
-
 .admin-content-section {
     align-items: center;
     justify-content: flex-start;
