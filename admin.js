@@ -23,6 +23,12 @@
     let currentPage = 'home';
     let enquiriesData = [];
 
+    // Session timeout configuration (30 minutes)
+    const SESSION_TIMEOUT = 30 * 60 * 1000;
+    let sessionTimeoutId = null;
+    let sessionWarningId = null;
+    const WARNING_TIME = 5 * 60 * 1000; // 5 minutes before timeout
+
     // Page configurations
     const pageConfigs = {
         home: { title: 'Home Page', subtitle: 'Manage hero section, badge, CTAs, and background image', section: 'home', fieldsId: 'homeFields', saveBtnId: 'saveHome' },
@@ -333,6 +339,9 @@
             
             // Show home by default
             showPanel('home');
+            
+            // Start session timeout timer
+            startSessionTimer();
             
         } catch (error) {
             loginSection.hidden = false;
@@ -693,6 +702,87 @@
         showMessage(mediaType === 'video' ? 'Video uploaded. Save the page to publish.' : 'Image uploaded. Save the page to publish.');
     }
 
+    // Session Timeout Functions
+    function resetSessionTimer() {
+        clearTimeout(sessionTimeoutId);
+        clearTimeout(sessionWarningId);
+        
+        // Warning at 5 minutes before timeout
+        sessionWarningId = setTimeout(function() {
+            showWarning('Your session will expire in 5 minutes due to inactivity. Click anywhere to continue.');
+        }, SESSION_TIMEOUT - WARNING_TIME);
+        
+        // Actual timeout
+        sessionTimeoutId = setTimeout(function() {
+            handleSessionTimeout();
+        }, SESSION_TIMEOUT);
+    }
+
+    function showWarning(message) {
+        // Create or update warning banner
+        let warning = document.getElementById('sessionWarning');
+        if (!warning) {
+            warning = document.createElement('div');
+            warning.id = 'sessionWarning';
+            warning.className = 'session-warning';
+            warning.innerHTML = `
+                <span class="warning-text"></span>
+                <button class="btn btn-secondary btn-sm" id="extendSession">Stay Signed In</button>
+            `;
+            document.body.appendChild(warning);
+            
+            document.getElementById('extendSession').addEventListener('click', function() {
+                resetSessionTimer();
+                hideWarning();
+            });
+        }
+        warning.querySelector('.warning-text').textContent = message;
+        warning.classList.add('show');
+    }
+
+    function hideWarning() {
+        const warning = document.getElementById('sessionWarning');
+        if (warning) {
+            warning.classList.remove('show');
+        }
+    }
+
+    function handleSessionTimeout() {
+        hideWarning();
+        showError('Session expired due to inactivity. Please sign in again.');
+        signOut();
+    }
+
+    function startSessionTimer() {
+        // Reset timer on any user activity
+        const events = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', 'click'];
+        events.forEach(function(event) {
+            document.addEventListener(event, resetSessionTimer, { passive: true });
+        });
+        
+        // Also reset on AJAX/fetch activity
+        const originalFetch = window.fetch;
+        window.fetch = function(...args) {
+            resetSessionTimer();
+            return originalFetch.apply(this, args);
+        };
+        
+        resetSessionTimer();
+    }
+
+    function stopSessionTimer() {
+        clearTimeout(sessionTimeoutId);
+        clearTimeout(sessionWarningId);
+        hideWarning();
+        
+        const events = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', 'click'];
+        events.forEach(function(event) {
+            document.removeEventListener(event, resetSessionTimer, { passive: true });
+        });
+        
+        window.fetch = window.originalFetch || window.fetch;
+    }
+
     // Initialize
     if (!activeClient) {
         showError('Supabase is not configured. Add your project URL and publishable key in supabase-config.js.');
@@ -759,6 +849,8 @@
             showError('Unable to sign out: ' + formatError(result.error));
             return;
         }
+        // Stop session timer on sign out
+        stopSessionTimer();
         contentSection.hidden = true;
         loginSection.hidden = false;
         loginForm.reset();

@@ -3338,3 +3338,51 @@ section {
         font-size: 1rem;
     }
 }
+
+/* Session Warning Banner */
+.session-warning {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--dark-blue);
+    color: var(--white);
+    padding: 16px 20px;
+    border-radius: 12px;
+    box-shadow: var(--shadow-xl);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 3000;
+    transform: translateY(120px);
+    opacity: 0;
+    visibility: hidden;
+    transition: var(--transition-normal);
+    max-width: 420px;
+    border: 2px solid var(--primary-orange);
+}
+
+.session-warning.show {
+    transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+}
+
+.session-warning .warning-text {
+    flex: 1;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.session-warning .btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+    .session-warning {
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        max-width: none;
+    }
+}
