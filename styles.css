@@ -2658,6 +2658,25 @@ section {
     gap: 12px;
 }
 
+.topbar-actions .btn {
+    background: var(--primary-orange);
+    color: var(--white);
+    border-color: var(--primary-orange);
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+}
+
+.topbar-actions .btn:hover {
+    background: var(--primary-orange-dark);
+    border-color: var(--primary-orange-dark);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.topbar-actions .btn i {
+    margin-right: 6px;
+}
+
 /* Admin Sections */
 .admin-login-section,
 .admin-content-section {
