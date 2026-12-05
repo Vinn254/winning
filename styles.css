@@ -2634,9 +2634,20 @@ section {
     padding: 16px 32px;
     background: var(--white);
     box-shadow: var(--shadow-sm);
-    position: sticky;
+    position: fixed;
     top: 0;
+    left: 280px;
+    right: 0;
     z-index: 100;
+    transition: left var(--transition-normal);
+}
+
+.admin-sidebar:not(.auth-visible) + .admin-main .admin-topbar {
+    left: 0;
+}
+
+.admin-topbar[hidden] {
+    display: none;
 }
 
 .sidebar-toggle {
@@ -2724,6 +2735,7 @@ section {
     align-items: center;
     justify-content: flex-start;
     min-height: auto;
+    padding-top: 100px; /* Account for fixed topbar */
 }
 
 /* Login Card - Glassmorphism */

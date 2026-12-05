@@ -18,6 +18,7 @@
     const enquiryCountBadge = document.getElementById('enquiry-count-badge');
     const notificationBell = document.getElementById('notificationBell');
     const viewSiteBtn = document.querySelector('.topbar-actions .btn[target="_blank"]');
+    const adminTopbar = document.getElementById('adminTopbar');
     
     const client = window.WinningSiteContent.getClient();
     let activeClient = client;
@@ -50,6 +51,7 @@
         sidebarToggle.classList.add('auth-visible');
         if (notificationBell) notificationBell.classList.add('auth-visible');
         if (viewSiteBtn) viewSiteBtn.classList.add('auth-visible');
+        if (adminTopbar) adminTopbar.hidden = false;
     }
 
     function hideAuthenticatedUI() {
@@ -58,6 +60,7 @@
         sidebarToggle.classList.remove('auth-visible');
         if (notificationBell) notificationBell.classList.remove('auth-visible');
         if (viewSiteBtn) viewSiteBtn.classList.remove('auth-visible');
+        if (adminTopbar) adminTopbar.hidden = true;
     }
 
     // Utility Functions
