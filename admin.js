@@ -16,8 +16,25 @@
     const pageTitle = document.getElementById('pageTitle');
     const pageSubtitle = document.getElementById('pageSubtitle');
     const enquiryCountBadge = document.getElementById('enquiry-count-badge');
+    const notificationBell = document.getElementById('notificationBell');
+    const viewSiteBtn = document.querySelector('.topbar-actions .btn[target="_blank"]');
     
-    const client = window.WinningSiteContent.getClient();
+    // Show/hide authenticated UI elements
+    function showAuthenticatedUI() {
+        sidebar.style.display = 'flex';
+        sidebarOverlay.style.display = 'block';
+        sidebarToggle.style.display = 'flex';
+        if (notificationBell) notificationBell.style.display = 'flex';
+        if (viewSiteBtn) viewSiteBtn.style.display = 'inline-flex';
+    }
+
+    function hideAuthenticatedUI() {
+        sidebar.style.display = 'none';
+        sidebarOverlay.style.display = 'none';
+        sidebarToggle.style.display = 'none';
+        if (notificationBell) notificationBell.style.display = 'none';
+        if (viewSiteBtn) viewSiteBtn.style.display = 'none';
+    }
     let activeClient = client;
     let editableContent = {};
     let currentPage = 'home';
@@ -384,6 +401,9 @@
         try {
             loginNotice.textContent = 'Verifying admin access...';
             await checkAdmin(user);
+            
+            // Show authenticated UI
+            showAuthenticatedUI();
             
             // Update user info
             userEmail.textContent = user.email;
@@ -1024,6 +1044,9 @@
     });
 
     // Auth
+    // Hide authenticated UI by default (will be shown after successful login)
+    hideAuthenticatedUI();
+    
     activeClient.auth.getSession().then(function (result) {
         if (result.error) throw result.error;
         if (result.data.session) return openEditor(result.data.session.user);
@@ -1042,6 +1065,7 @@
             unsubscribeFromEnquiries();
             unreadCount = 0;
             updateNotificationBadge(0);
+            hideAuthenticatedUI();
             contentSection.hidden = true;
             loginSection.hidden = false;
             loginForm.reset();
@@ -1086,6 +1110,7 @@
         unsubscribeFromEnquiries();
         unreadCount = 0;
         updateNotificationBadge(0);
+        hideAuthenticatedUI();
         contentSection.hidden = true;
         loginSection.hidden = false;
         loginForm.reset();
