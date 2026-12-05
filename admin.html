@@ -113,25 +113,6 @@
         
         <!-- Main Content Area -->
         <main class="admin-main" id="adminMain">
-            <!-- Top Bar -->
-            <header class="admin-topbar">
-                <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar" aria-expanded="false">
-                    <i class="fas fa-bars"></i>
-                </button>
-                <div class="topbar-title">
-                    <h1 id="pageTitle">Dashboard</h1>
-                    <p id="pageSubtitle">Select a page from the sidebar to edit content</p>
-                </div>
-                <div class="topbar-actions">
-                    <button class="notification-bell" id="notificationBell" aria-label="Notifications" title="Notifications">
-                        <i class="fas fa-bell"></i>
-                        <span class="notification-badge" id="notificationBadge" hidden>0</span>
-                    </button>
-                    <a href="index.html" class="btn btn-secondary" target="_blank">
-                        <i class="fas fa-external-link-alt"></i> View Site
-                    </a>
-                </div>
-            </header>
             
             <!-- Login Form (shown before auth) -->
             <section class="admin-login-section" id="adminLoginSection">
@@ -162,6 +143,26 @@
             
             <!-- Dashboard / Content Editor (shown after auth) -->
             <section class="admin-content-section" id="adminContentSection" hidden>
+                <!-- Top Bar -->
+                <header class="admin-topbar">
+                    <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar" aria-expanded="false">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="topbar-title">
+                        <h1 id="pageTitle">Dashboard</h1>
+                        <p id="pageSubtitle">Select a page from the sidebar to edit content</p>
+                    </div>
+                    <div class="topbar-actions">
+                        <button class="notification-bell" id="notificationBell" aria-label="Notifications" title="Notifications">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-badge" id="notificationBadge" hidden>0</span>
+                        </button>
+                        <a href="index.html" class="btn btn-secondary" target="_blank">
+                            <i class="fas fa-external-link-alt"></i> View Site
+                        </a>
+                    </div>
+                </header>
+                
                 <!-- Status Bar -->
                 <div class="admin-status-bar" id="adminStatusBar" role="status" aria-live="polite"></div>
                 
