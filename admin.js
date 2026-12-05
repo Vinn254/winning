@@ -136,39 +136,98 @@
         parent.appendChild(wrapper);
     }
 
+    function createSectionCard(title, icon, description) {
+        const card = document.createElement('div');
+        card.className = 'content-section-card';
+        card.innerHTML = `
+            <div class="section-card-header">
+                <div class="section-card-icon">
+                    <i class="${icon}"></i>
+                </div>
+                <div class="section-card-title">
+                    <h4>${title}</h4>
+                    ${description ? `<p>${description}</p>` : ''}
+                </div>
+            </div>
+            <div class="section-card-fields"></div>
+        `;
+        return card;
+    }
+
     function renderFields(value, parent, path) {
+        // Group fields by type for better organization
+        const stringFields = {};
+        const arrayFields = {};
+        const objectFields = {};
+        
         Object.keys(value).forEach(function (key) {
             const fieldValue = value[key];
             const fieldPath = path.concat(key);
             if (typeof fieldValue === 'string') {
+                stringFields[key] = { value: fieldValue, path: fieldPath };
+            } else if (Array.isArray(fieldValue)) {
+                arrayFields[key] = { value: fieldValue, path: fieldPath };
+            } else if (fieldValue && typeof fieldValue === 'object') {
+                objectFields[key] = { value: fieldValue, path: fieldPath };
+            }
+        });
+        
+        // Render string fields in a card
+        const stringKeys = Object.keys(stringFields);
+        if (stringKeys.length > 0) {
+            const card = createSectionCard(
+                humanize(path[path.length - 1]) + ' Details',
+                'fas fa-edit',
+                stringKeys.length + ' field' + (stringKeys.length !== 1 ? 's' : '')
+            );
+            const fieldsContainer = card.querySelector('.section-card-fields');
+            stringKeys.forEach(function(key) {
+                const { value, path: fieldPath } = stringFields[key];
                 const isImage = /image|photo|picture|background|logo|avatar/i.test(key);
                 const isVideo = /video|media/i.test(key);
-                addField(fieldPath, fieldValue, false, parent, isImage ? 'image' : (isVideo ? 'video' : null));
-            } else if (Array.isArray(fieldValue)) {
-                if (fieldValue.every(function (item) { return typeof item === 'string'; })) {
-                    addField(fieldPath, fieldValue, true, parent);
-                } else {
-                    fieldValue.forEach(function (item, index) {
-                        if (!item || typeof item !== 'object' || Array.isArray(item)) return;
-                        const itemGroup = document.createElement('fieldset');
-                        itemGroup.className = 'admin-item-group';
-                        const itemLegend = document.createElement('legend');
-                        const itemName = item.title || item.name || item.slug || ('Item ' + (index + 1));
-                        itemLegend.textContent = String(itemName);
-                        itemGroup.appendChild(itemLegend);
-                        renderFields(item, itemGroup, fieldPath.concat(index));
-                        parent.appendChild(itemGroup);
-                    });
-                }
-            } else if (fieldValue && typeof fieldValue === 'object') {
-                const nestedGroup = document.createElement('fieldset');
-                nestedGroup.className = 'admin-nested-group';
-                const legend = document.createElement('legend');
-                legend.textContent = humanize(key);
-                nestedGroup.appendChild(legend);
-                renderFields(fieldValue, nestedGroup, fieldPath);
-                parent.appendChild(nestedGroup);
+                addField(fieldPath, value, false, fieldsContainer, isImage ? 'image' : (isVideo ? 'video' : null));
+            });
+            parent.appendChild(card);
+        }
+        
+        // Render array fields
+        Object.keys(arrayFields).forEach(function(key) {
+            const { value: fieldValue, path: fieldPath } = arrayFields[key];
+            if (fieldValue.every(function (item) { return typeof item === 'string'; })) {
+                const card = createSectionCard(
+                    humanize(key),
+                    'fas fa-list',
+                    fieldValue.length + ' item' + (fieldValue.length !== 1 ? 's' : '')
+                );
+                const fieldsContainer = card.querySelector('.section-card-fields');
+                addField(fieldPath, fieldValue, true, fieldsContainer);
+                parent.appendChild(card);
+            } else {
+                fieldValue.forEach(function (item, index) {
+                    if (!item || typeof item !== 'object' || Array.isArray(item)) return;
+                    const card = createSectionCard(
+                        String(item.title || item.name || item.slug || (humanize(key) + ' ' + (index + 1))),
+                        'fas fa-cube',
+                        ''
+                    );
+                    const fieldsContainer = card.querySelector('.section-card-fields');
+                    renderFields(item, fieldsContainer, fieldPath.concat(index));
+                    parent.appendChild(card);
+                });
             }
+        });
+        
+        // Render nested object fields
+        Object.keys(objectFields).forEach(function(key) {
+            const { value: fieldValue, path: fieldPath } = objectFields[key];
+            const card = createSectionCard(
+                humanize(key),
+                'fas fa-folder',
+                ''
+            );
+            const fieldsContainer = card.querySelector('.section-card-fields');
+            renderFields(fieldValue, fieldsContainer, fieldPath);
+            parent.appendChild(card);
         });
     }
 
@@ -342,6 +401,9 @@
             
             // Start session timeout timer
             startSessionTimer();
+            
+            // Subscribe to real-time enquiries
+            subscribeToEnquiries();
             
         } catch (error) {
             loginSection.hidden = false;
@@ -559,6 +621,11 @@
             if (result.error) throw result.error;
             
             enquiriesData = result.data || [];
+            
+            // Set initial unread count
+            unreadCount = enquiriesData.filter(e => !e.read_at).length;
+            updateNotificationBadge(unreadCount);
+            
             renderEnquiries(enquiriesData, 'all');
         } catch (error) {
             showError('Unable to load enquiries: ' + formatError(error));
@@ -570,8 +637,152 @@
             await activeClient.from('contact_enquiries')
                 .update({ read_at: new Date().toISOString() })
                 .eq('id', enquiryId);
+            
+            // Decrement unread count
+            if (unreadCount > 0) {
+                unreadCount--;
+                updateNotificationBadge(unreadCount);
+            }
         } catch (error) {
             console.error('Failed to mark as read:', error);
+        }
+    }
+
+    // Real-time subscription for new enquiries
+    let enquirySubscription = null;
+    let unreadCount = 0;
+
+    function subscribeToEnquiries() {
+        if (enquirySubscription) {
+            enquirySubscription.unsubscribe();
+        }
+        
+        enquirySubscription = activeClient
+            .channel('enquiries_changes')
+            .on(
+                'postgres_changes',
+                {
+                    event: 'INSERT',
+                    schema: 'public',
+                    table: 'contact_enquiries'
+                },
+                function(payload) {
+                    const newEnquiry = payload.new;
+                    handleNewEnquiry(newEnquiry);
+                }
+            )
+            .subscribe();
+    }
+
+    function handleNewEnquiry(enquiry) {
+        // Add to enquiries data
+        enquiriesData.unshift(enquiry);
+        
+        // Update badge count
+        unreadCount++;
+        updateNotificationBadge(unreadCount);
+        
+        // Show notification toast
+        showNotificationToast(enquiry);
+        
+        // If enquiries panel is open, re-render
+        if (currentPage === 'enquiries') {
+            renderEnquiries(enquiriesData, document.getElementById('enquiryFilter').value);
+        }
+        
+        // Play notification sound
+        playNotificationSound();
+    }
+
+    function updateNotificationBadge(count) {
+        const badge = document.getElementById('notificationBadge');
+        const sidebarBadge = document.getElementById('enquiry-count-badge');
+        
+        if (badge) {
+            badge.textContent = count;
+            badge.hidden = count === 0;
+        }
+        if (sidebarBadge) {
+            sidebarBadge.textContent = count;
+            sidebarBadge.hidden = count === 0;
+        }
+    }
+
+    function showNotificationToast(enquiry) {
+        // Remove existing toast
+        const existing = document.getElementById('notificationToast');
+        if (existing) existing.remove();
+        
+        const toast = document.createElement('div');
+        toast.id = 'notificationToast';
+        toast.className = 'notification-toast';
+        toast.innerHTML = `
+            <div class="toast-icon">
+                <i class="fas fa-envelope"></i>
+            </div>
+            <div class="toast-content">
+                <div class="toast-title">New Enquiry Received</div>
+                <div class="toast-message">${enquiry.name} - ${enquiry.service}</div>
+            </div>
+            <button class="toast-action" onclick="goToEnquiry('${enquiry.id}')">View & Reply</button>
+            <button class="toast-close" onclick="this.parentElement.remove()">&times;</button>
+        `;
+        
+        document.body.appendChild(toast);
+        
+        // Auto-remove after 10 seconds
+        setTimeout(function() {
+            if (toast.parentElement) {
+                toast.classList.add('hiding');
+                setTimeout(function() { toast.remove(); }, 300);
+            }
+        }, 10000);
+    }
+
+    function playNotificationSound() {
+        // Create a subtle notification sound using Web Audio API
+        try {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        } catch (e) {
+            // Ignore audio errors
+        }
+    }
+
+    // Make goToEnquiry globally accessible
+    window.goToEnquiry = function(enquiryId) {
+        const toast = document.getElementById('notificationToast');
+        if (toast) toast.remove();
+        
+        showPanel('enquiries');
+        setActiveNav('enquiries');
+        
+        // Find and show the enquiry detail
+        setTimeout(function() {
+            const enquiry = enquiriesData.find(e => e.id === enquiryId);
+            if (enquiry) {
+                showEnquiryDetail(enquiry);
+            }
+        }, 100);
+    };
+
+    function unsubscribeFromEnquiries() {
+        if (enquirySubscription) {
+            enquirySubscription.unsubscribe();
+            enquirySubscription = null;
         }
     }
 
@@ -851,6 +1062,10 @@
         }
         // Stop session timer on sign out
         stopSessionTimer();
+        // Unsubscribe from real-time enquiries
+        unsubscribeFromEnquiries();
+        unreadCount = 0;
+        updateNotificationBadge(0);
         contentSection.hidden = true;
         loginSection.hidden = false;
         loginForm.reset();
