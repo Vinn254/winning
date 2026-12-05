@@ -1035,6 +1035,26 @@
         loginNotice.classList.add('is-error');
     });
 
+    // Listen for auth state changes (e.g., sign out from another tab)
+    activeClient.auth.onAuthStateChange(function (event, session) {
+        if (event === 'SIGNED_OUT') {
+            stopSessionTimer();
+            unsubscribeFromEnquiries();
+            unreadCount = 0;
+            updateNotificationBadge(0);
+            contentSection.hidden = true;
+            loginSection.hidden = false;
+            loginForm.reset();
+            loginNotice.textContent = 'You have been signed out.';
+            loginNotice.classList.remove('is-error');
+            
+            // Redirect to home page
+            setTimeout(function() {
+                window.location.href = 'index.html';
+            }, 1500);
+        }
+    });
+
     loginForm.addEventListener('submit', async function (event) {
         event.preventDefault();
         loginNotice.textContent = 'Signing in...';
@@ -1069,8 +1089,13 @@
         contentSection.hidden = true;
         loginSection.hidden = false;
         loginForm.reset();
-        loginNotice.textContent = 'You have been signed out.';
+        loginNotice.textContent = 'You have been signed out. Redirecting...';
         loginNotice.classList.remove('is-error');
+        
+        // Redirect to home page after short delay
+        setTimeout(function() {
+            window.location.href = 'index.html';
+        }, 1500);
     });
 
     // Save buttons
