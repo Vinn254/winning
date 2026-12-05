@@ -2616,12 +2616,11 @@ section {
     transition: margin-left var(--transition-normal);
 }
 
-.admin-sidebar:not(.auth-visible) + .admin-main {
+.admin-sidebar:not(.auth-visible) ~ .admin-main {
     margin-left: 0;
 }
 
 /* Ensure login section centers properly when sidebar is hidden */
-.admin-main:has(+ .admin-sidebar:not(.auth-visible)) .admin-login-section,
 .admin-sidebar:not(.auth-visible) ~ .admin-main .admin-login-section {
     max-width: 100%;
 }
@@ -2642,7 +2641,7 @@ section {
     transition: left var(--transition-normal);
 }
 
-.admin-sidebar:not(.auth-visible) + .admin-main .admin-topbar {
+.admin-sidebar:not(.auth-visible) ~ .admin-main .admin-topbar {
     left: 0;
 }
 
