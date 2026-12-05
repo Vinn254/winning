@@ -3431,7 +3431,7 @@ section {
 }
 
 /* Responsive */
-@media (max-width: 1024px) {
+@media (min-width: 769px) {
     .admin-sidebar {
         transform: translateX(-100%);
     }
@@ -3442,6 +3442,7 @@ section {
     
     .admin-sidebar.auth-visible {
         transform: translateX(0);
+        pointer-events: auto;
     }
     
     .admin-main {
@@ -3478,6 +3479,7 @@ section {
         height: 100vh;
         z-index: 1000;
         transform: translateX(-100%);
+        pointer-events: none;
         transition: transform var(--transition-normal);
         box-shadow: var(--shadow-xl);
     }
@@ -3512,7 +3514,7 @@ section {
     }
     
     .admin-main {
-        margin-left: 0;
+        margin-left: 0 !important;
         padding-top: 80px;
     }
     
