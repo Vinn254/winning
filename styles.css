@@ -2640,8 +2640,8 @@ section {
 .admin-topbar {
     display: flex;
     align-items: center;
-    gap: 20px;
-    padding: 16px 32px;
+    gap: 16px;
+    padding: 14px 32px;
     background: var(--white);
     box-shadow: var(--shadow-sm);
     position: fixed;
@@ -3525,6 +3525,58 @@ section {
     
     .sidebar-toggle {
         display: flex !important;
+        flex-shrink: 0;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+    }
+    
+    .topbar-title {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .topbar-title h1 {
+        font-size: 1.125rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .topbar-title p {
+        font-size: 0.8rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+    }
+    
+    .notification-bell {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .topbar-actions .btn {
+        padding: 8px 12px;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+    }
+    
+    .topbar-actions .btn i {
+        margin-right: 4px;
     }
     
     .panel-header,
