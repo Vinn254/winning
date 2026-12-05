@@ -2620,6 +2620,12 @@ section {
     margin-left: 0;
 }
 
+/* Ensure login section centers properly when sidebar is hidden */
+.admin-main:has(+ .admin-sidebar:not(.auth-visible)) .admin-login-section,
+.admin-sidebar:not(.auth-visible) ~ .admin-main .admin-login-section {
+    max-width: 100%;
+}
+
 /* Admin Topbar */
 .admin-topbar {
     display: flex;
@@ -2703,7 +2709,7 @@ section {
 .admin-login-section,
 .admin-content-section {
     flex: 1;
-    padding: 32px;
+    padding: 32px 24px;
     max-width: 1200px;
     width: 100%;
     margin: 0 auto;
@@ -2711,6 +2717,7 @@ section {
     align-items: center;
     justify-content: center;
     min-height: calc(100vh - 80px);
+    box-sizing: border-box;
 }
 
 .admin-content-section {
@@ -2721,18 +2728,18 @@ section {
 
 /* Login Card - Glassmorphism */
 .login-card {
-    max-width: 440px;
+    max-width: 420px;
     width: 100%;
-    padding: 56px 48px;
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    padding: 48px 40px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
     border-radius: 24px;
     box-shadow: 
-        0 25px 50px -12px rgba(13, 31, 53, 0.25),
+        0 25px 50px -12px rgba(13, 31, 53, 0.2),
         0 0 0 1px rgba(255, 255, 255, 0.3),
         inset 0 1px 0 rgba(255, 255, 255, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.25);
     position: relative;
     overflow: hidden;
 }
@@ -2756,24 +2763,24 @@ section {
 
 .login-header {
     text-align: center;
-    margin-bottom: 40px;
+    margin-bottom: 32px;
 }
 
 .login-logo img {
-    width: 88px;
-    height: 88px;
-    border-radius: 20px;
-    margin-bottom: 20px;
+    width: 80px;
+    height: 80px;
+    border-radius: 18px;
+    margin-bottom: 16px;
     box-shadow: 
         0 10px 30px rgba(255, 107, 53, 0.3),
         0 0 0 4px rgba(255, 255, 255, 0.2);
     background: var(--white);
-    padding: 8px;
+    padding: 6px;
 }
 
 .login-header h2 {
-    font-size: 1.875rem;
-    margin-bottom: 10px;
+    font-size: 1.625rem;
+    margin-bottom: 8px;
     color: var(--dark-blue);
     font-weight: 700;
     background: linear-gradient(135deg, var(--dark-blue), var(--primary-orange));
@@ -2785,29 +2792,29 @@ section {
 .login-header p {
     color: var(--gray);
     margin: 0;
-    font-size: 1rem;
-    line-height: 1.6;
+    font-size: 0.95rem;
+    line-height: 1.5;
 }
 
 .admin-login-form {
     display: grid;
-    gap: 24px;
+    gap: 20px;
 }
 
 .admin-login-form .form-group {
     display: grid;
-    gap: 10px;
+    gap: 8px;
 }
 
 .admin-login-form label {
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     font-weight: 600;
     color: var(--dark-blue);
     text-align: left;
 }
 
 .admin-login-form input {
-    padding: 16px 18px;
+    padding: 14px 16px;
     border: 2px solid rgba(203, 213, 224, 0.6);
     border-radius: 12px;
     font-size: 1rem;
@@ -2831,9 +2838,9 @@ section {
 }
 
 .admin-login-form .btn {
-    margin-top: 8px;
-    padding: 18px;
-    font-size: 1.05rem;
+    margin-top: 4px;
+    padding: 16px;
+    font-size: 1rem;
     font-weight: 700;
     border-radius: 12px;
     background: linear-gradient(135deg, var(--primary-orange), var(--primary-orange-dark));
@@ -2881,12 +2888,12 @@ section {
 }
 
 .login-notice {
-    margin-top: 24px;
+    margin-top: 16px;
     text-align: center;
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     color: var(--gray);
     min-height: 1.5em;
-    padding: 12px;
+    padding: 10px 12px;
     border-radius: 10px;
     background: rgba(203, 213, 224, 0.15);
     transition: all var(--transition-fast);
