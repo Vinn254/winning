@@ -2415,6 +2415,14 @@ section {
     z-index: 1000;
     box-shadow: var(--shadow-lg);
     transition: transform var(--transition-normal);
+    /* Hidden by default, shown after authentication */
+    transform: translateX(-100%);
+    pointer-events: none;
+}
+
+.admin-sidebar.auth-visible {
+    transform: translateX(0);
+    pointer-events: auto;
 }
 
 .sidebar-header {
@@ -2601,6 +2609,11 @@ section {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    transition: margin-left var(--transition-normal);
+}
+
+.admin-sidebar:not(.auth-visible) + .admin-main {
+    margin-left: 0;
 }
 
 /* Admin Topbar */
@@ -2664,6 +2677,11 @@ section {
     border-color: var(--primary-orange);
     font-weight: 600;
     box-shadow: var(--shadow-sm);
+    display: none;
+}
+
+.topbar-actions .btn.auth-visible {
+    display: inline-flex;
 }
 
 .topbar-actions .btn:hover {
@@ -3282,7 +3300,7 @@ section {
         margin-left: 0;
     }
     
-    .sidebar-toggle {
+    .sidebar-toggle.auth-visible {
         display: flex;
     }
     
@@ -3417,11 +3435,15 @@ section {
     cursor: pointer;
     color: var(--dark-blue);
     font-size: 1.2rem;
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: center;
     transition: var(--transition-fast);
     box-shadow: var(--shadow-sm);
+}
+
+.notification-bell.auth-visible {
+    display: flex;
 }
 
 .notification-bell:hover {

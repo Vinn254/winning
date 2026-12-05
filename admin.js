@@ -21,19 +21,19 @@
     
     // Show/hide authenticated UI elements
     function showAuthenticatedUI() {
-        sidebar.style.display = 'flex';
-        sidebarOverlay.style.display = 'block';
-        sidebarToggle.style.display = 'flex';
-        if (notificationBell) notificationBell.style.display = 'flex';
-        if (viewSiteBtn) viewSiteBtn.style.display = 'inline-flex';
+        sidebar.classList.add('auth-visible');
+        sidebarOverlay.classList.add('auth-visible');
+        sidebarToggle.classList.add('auth-visible');
+        if (notificationBell) notificationBell.classList.add('auth-visible');
+        if (viewSiteBtn) viewSiteBtn.classList.add('auth-visible');
     }
 
     function hideAuthenticatedUI() {
-        sidebar.style.display = 'none';
-        sidebarOverlay.style.display = 'none';
-        sidebarToggle.style.display = 'none';
-        if (notificationBell) notificationBell.style.display = 'none';
-        if (viewSiteBtn) viewSiteBtn.style.display = 'none';
+        sidebar.classList.remove('auth-visible');
+        sidebarOverlay.classList.remove('auth-visible');
+        sidebarToggle.classList.remove('auth-visible');
+        if (notificationBell) notificationBell.classList.remove('auth-visible');
+        if (viewSiteBtn) viewSiteBtn.classList.remove('auth-visible');
     }
     let activeClient = client;
     let editableContent = {};
