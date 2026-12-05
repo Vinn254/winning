@@ -19,22 +19,7 @@
     const notificationBell = document.getElementById('notificationBell');
     const viewSiteBtn = document.querySelector('.topbar-actions .btn[target="_blank"]');
     
-    // Show/hide authenticated UI elements
-    function showAuthenticatedUI() {
-        sidebar.classList.add('auth-visible');
-        sidebarOverlay.classList.add('auth-visible');
-        sidebarToggle.classList.add('auth-visible');
-        if (notificationBell) notificationBell.classList.add('auth-visible');
-        if (viewSiteBtn) viewSiteBtn.classList.add('auth-visible');
-    }
-
-    function hideAuthenticatedUI() {
-        sidebar.classList.remove('auth-visible');
-        sidebarOverlay.classList.remove('auth-visible');
-        sidebarToggle.classList.remove('auth-visible');
-        if (notificationBell) notificationBell.classList.remove('auth-visible');
-        if (viewSiteBtn) viewSiteBtn.classList.remove('auth-visible');
-    }
+    const client = window.WinningSiteContent.getClient();
     let activeClient = client;
     let editableContent = {};
     let currentPage = 'home';
@@ -57,6 +42,23 @@
         updates: { title: 'Updates', subtitle: 'Manage upcoming events, classes, or announcements', section: 'updates', fieldsId: 'updatesFields', saveBtnId: 'saveUpdates' },
         contact: { title: 'Contact Page', subtitle: 'Manage contact information, location, email, phone, and social links', section: 'contact', fieldsId: 'contactFields', saveBtnId: 'saveContact' }
     };
+
+    // Show/hide authenticated UI elements
+    function showAuthenticatedUI() {
+        sidebar.classList.add('auth-visible');
+        sidebarOverlay.classList.add('auth-visible');
+        sidebarToggle.classList.add('auth-visible');
+        if (notificationBell) notificationBell.classList.add('auth-visible');
+        if (viewSiteBtn) viewSiteBtn.classList.add('auth-visible');
+    }
+
+    function hideAuthenticatedUI() {
+        sidebar.classList.remove('auth-visible');
+        sidebarOverlay.classList.remove('auth-visible');
+        sidebarToggle.classList.remove('auth-visible');
+        if (notificationBell) notificationBell.classList.remove('auth-visible');
+        if (viewSiteBtn) viewSiteBtn.classList.remove('auth-visible');
+    }
 
     // Utility Functions
     function showError(message) {
