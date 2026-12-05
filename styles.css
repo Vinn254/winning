@@ -2721,7 +2721,7 @@ section {
 }
 
 .admin-content-section {
-    align-items: flex-start;
+    align-items: center;
     justify-content: flex-start;
     min-height: auto;
 }
@@ -2931,6 +2931,8 @@ section {
     display: flex;
     flex-direction: column;
     gap: 24px;
+    width: 100%;
+    max-width: 900px;
 }
 
 .content-panel {
@@ -2939,6 +2941,7 @@ section {
     box-shadow: var(--shadow-sm);
     border: 1px solid var(--light-gray);
     overflow: hidden;
+    width: 100%;
 }
 
 .panel-header {
